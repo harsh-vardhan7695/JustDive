@@ -80,6 +80,8 @@ On first launch, Settings opens on **Permissions**. Grant all four to **JustDive
 - **Microphone**: hear you
 - **Speech Recognition**: on-device transcription
 
+**No key yet? Try the demo first.** Choose **Try the Demo** in the JustDive menu (or in Settings → Brain). A practice inbox opens in your browser, and you can say *"Reply to Maya and say I'll join at three"*, *"Which flight is the cheapest?"*, *"Search my mail for invoice"* or *"Delete all my emails"*. JustDive really reads the page, moves the mouse, types, and asks before sending or deleting. Only the planning is scripted, so nothing goes to any AI provider and nothing costs money. It needs Accessibility only.
+
 Then open **Settings → Brain**, pick a provider and model, paste your API key, press **Save**, then **Test connection**. Where to get a key:
 
 | Provider | Get a key | Good fast model |

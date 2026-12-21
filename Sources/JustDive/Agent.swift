@@ -56,6 +56,8 @@ final class Agent {
     var modeOverride: DiveMode?
     var speakOverride: Bool?
     var autoConfirm: Bool?          // command line: answer confirmations without a HUD
+    /// Demo mode: a scripted brain drives the practice page, so no API key is needed.
+    var demo = false
 
     var prefs: Preferences {
         var p = settings.prefs
@@ -72,6 +74,7 @@ final class Agent {
     }
 
     func planner() -> Planner? {
+        if demo { return DemoPlanner() }
         let b = prefs.brain
         let key = settings.key(for: b.kind)
         if b.kind.needsKey && b.kind != .custom && (key ?? "").isEmpty { return nil }
@@ -160,7 +163,7 @@ final class Agent {
 
         // 2) Planner.
         guard let planner = planner() else {
-            fail("Add your \(prefs.brain.kind.title) API key in Settings (menu bar → Settings).")
+            fail("Add your \(prefs.brain.kind.title) API key in Settings, or choose Try the Demo in the JustDive menu (no key needed).")
             return
         }
         warm()
@@ -310,7 +313,7 @@ final class Agent {
 
         if Task.isCancelled { return }
         clock.mark("done")
-        let cost = Pricing.cost(usage, model: cfg.model)
+        let cost = demo ? nil : Pricing.cost(usage, model: cfg.model)
         finish(request: request, summary: summary, spoken: spoken, clock: clock, cost: cost, usage: usage)
     }
 

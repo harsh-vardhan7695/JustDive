@@ -27,6 +27,8 @@ final class SettingsWindow {
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
+
+    func close() { window?.orderOut(nil) }
 }
 
 enum SettingsTab: Hashable { case brain, listening, behavior, permissions, about }
@@ -95,6 +97,13 @@ struct BrainTab: View {
                     }
                     Text("Stored in your macOS Keychain. Screenshots and the request go only to the provider you pick.")
                         .font(.caption).foregroundStyle(.secondary)
+                    if store.key(for: store.prefs.brain.kind) == nil {
+                        HStack {
+                            Text("No key yet? See it work first on a practice page.").font(.caption)
+                            Spacer()
+                            Button("Try the Demo") { NotificationCenter.default.post(name: .justDiveStartDemo, object: nil) }
+                        }
+                    }
                 }
                 if [.ollama, .custom, .openrouter, .gemini, .openai].contains(store.prefs.brain.kind) {
                     TextField("Base URL", text: b.baseURL)

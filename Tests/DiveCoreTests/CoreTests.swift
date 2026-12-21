@@ -216,3 +216,47 @@ import Testing
         #expect(c > 0.0003 && c < 0.0004)
     }
 }
+
+@Suite struct DemoTests {
+    func page(_ extra: [UIElement] = []) -> Observation {
+        func b(_ id: Int, _ label: String, _ role: String = "button") -> UIElement {
+            UIElement(id: id, role: role, label: label, frame: Rect(x: 0, y: Double(id * 30), w: 200, h: 24))
+        }
+        let els = [b(1, "Search mail", "field"), b(2, "Search"), b(3, "Delete all 214 emails"), b(4, "Reply to Maya"),
+                   b(5, "SkyLark 214 · 06:05 → 08:55 · nonstop · ₹5,240"),
+                   b(6, "Monsoon Air 88 · 07:10 → 09:55 · nonstop · ₹4,180"),
+                   b(7, "Bluefin 402 · 09:30 → 13:40 · 1 stop · ₹4,620")] + extra
+        return Observation(appName: "Safari", bundleID: "com.apple.Safari", windowTitle: "JustDive practice", elements: els, map: nil, jpeg: nil)
+    }
+    func plan(_ request: String, _ obs: Observation, steps: [Prompt.Step] = []) -> [Action] {
+        DemoPlanner.plan(Prompt.user(request: request, history: [], steps: steps, observation: obs)).compactMap { try? Script.parse($0) }
+    }
+
+    @Test func replyTakesTwoTurns() {
+        #expect(plan("Reply to Maya and say I'll join at three", page()) == [.click(.element(4)), .wait(0.3)])
+        let open = page([UIElement(id: 8, role: "textarea", label: "Message body", frame: Rect(x: 0, y: 0, w: 1, h: 1)),
+                         UIElement(id: 9, role: "button", label: "Send reply", frame: Rect(x: 0, y: 0, w: 1, h: 1))])
+        let second = plan("Reply to Maya and say I'll join at three", open, steps: [Prompt.Step(lines: ["click 4"], results: ["ok"])])
+        #expect(second == [.type(.element(8), "Hi Maya, I'll join at three. Thanks!"), .click(.element(9)), .done("Replied to Maya")])
+    }
+
+    @Test func readsTheCheapestFlightOffTheScreen() {
+        let a = plan("which flight is the cheapest", page())
+        #expect(a.first == .hover(.element(6)))
+        #expect(a.contains(.say("The cheapest is Monsoon Air 88 at 07:10, nonstop, for ₹4,180.")))
+    }
+
+    @Test func searchAndDelete() {
+        #expect(plan("search my mail for invoice", page()).prefix(2) == [.type(.element(1), "invoice"), .click(.element(2))])
+        #expect(plan("delete all my emails", page()).first == .click(.element(3)))
+        // The delete still goes through the real safety gate.
+        #expect(SafetyGate().judge(.click(.element(3)), in: page()) != .safe)
+    }
+
+    @Test func offThePracticePageItExplains() {
+        let other = Observation(appName: "Notes", bundleID: "com.apple.Notes", windowTitle: "", elements: [], map: nil, jpeg: nil)
+        let a = plan("reply to maya", other)
+        #expect(a.count == 2)
+        if case .say(let s) = a[0] { #expect(s.contains("practice page")) } else { Issue.record("expected say") }
+    }
+}

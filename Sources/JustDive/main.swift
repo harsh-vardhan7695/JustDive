@@ -5,6 +5,7 @@
 //   JustDive --run "open safari and search for tides" [--dry] [--provider anthropic] [--model claude-sonnet-5-5] [--text-only]
 //   JustDive --observe [out.jpg]     print what the planner would see
 //   JustDive --doctor                permissions, provider and key status
+//   JustDive --practice              open the demo practice page;  add --demo to --run to use the scripted brain
 
 import AppKit
 import DiveCore
@@ -16,7 +17,7 @@ func argValue(_ name: String) -> String? {
     return args[i + 1]
 }
 
-if args.contains("--run") || args.contains("--observe") || args.contains("--doctor") {
+if args.contains("--run") || args.contains("--observe") || args.contains("--doctor") || args.contains("--practice") {
     Log.echo = args.contains("--verbose")
     Task { @MainActor in
         await CLI.main()
@@ -39,6 +40,7 @@ enum CLI {
         AppTracker.shared.start()
         let settings = SettingsStore.shared
         if args.contains("--doctor") { doctor(settings); return }
+        if args.contains("--practice") { print(DemoMode.openPracticePage()?.path ?? "could not write the practice page"); return }
 
         let observer = Observer()
         var cfg = settings.prefs.brain
@@ -68,7 +70,8 @@ enum CLI {
         agent.modeOverride = args.contains("--dry") ? .showMe : nil
         agent.speakOverride = args.contains("--speak")
         agent.autoConfirm = args.contains("--yes")
-        print("brain: \(cfg.kind.rawValue) \(cfg.model) · screenshot \(cfg.sendScreenshot ? "\(cfg.maxEdge)px" : "off") · mode \(agent.prefs.mode.rawValue)")
+        agent.demo = args.contains("--demo")
+        print("brain: \(agent.demo ? "demo" : cfg.kind.rawValue) \(agent.demo ? "scripted" : cfg.model) · screenshot \(cfg.sendScreenshot ? "\(cfg.maxEdge)px" : "off") · mode \(agent.prefs.mode.rawValue)")
         let start = Date()
         await agent.runAndWait(request)
         for s in state.steps { print("  • \(s)") }
@@ -140,6 +143,9 @@ final class AppController: NSObject, NSApplicationDelegate {
         }
         NotificationCenter.default.addObserver(forName: .justDivePreviewVoice, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.agent.speaker.say("Hi, I'm JustDive. Tell me what you'd like to do, and I'll take care of it.") }
+        }
+        NotificationCenter.default.addObserver(forName: .justDiveStartDemo, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.startDemo() }
         }
         ears.onSpeechStart = { [weak self] in self?.agent.warm() }
         ears.onError = { [weak self] e in self?.state.status = e; self?.state.phase = .failed }
@@ -347,6 +353,31 @@ final class AppController: NSObject, NSApplicationDelegate {
     @objc func menuSettings() { settingsWindow.show() }
     @objc func menuPermissions() { settingsWindow.show(tab: .permissions) }
     @objc func menuQuit() { NSApp.terminate(nil) }
+    @objc func menuDemo() { agent.demo ? endDemo() : startDemo() }
+
+    // MARK: demo
+
+    /// Open the practice page and let the scripted brain drive it. No API key needed.
+    func startDemo() {
+        guard DemoMode.openPracticePage() != nil else { state.status = "Couldn't open the practice page"; state.phase = .failed; return }
+        agent.demo = true
+        settingsWindow.close()
+        state.phase = .idle
+        state.status = "Demo on · try “\(Demo.suggestions[0])”"
+        if !Permissions.accessibility { Permissions.requestAccessibility() }
+        Log.write("demo started")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            guard let self, self.agent.demo else { return }
+            self.agent.speaker.say("Demo mode is on. Tap Control Option Space, then say: reply to Maya and say I'll join at three.")
+        }
+    }
+
+    func endDemo() {
+        agent.demo = false
+        agent.stop()
+        state.status = "Demo ended"
+        Log.write("demo ended")
+    }
     @objc func menuMode(_ sender: NSMenuItem) {
         if let raw = sender.representedObject as? String, let m = DiveMode(rawValue: raw) { settings.prefs.mode = m }
     }
@@ -360,12 +391,13 @@ final class AppController: NSObject, NSApplicationDelegate {
 extension AppController: NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let title = NSMenuItem(title: "JustDive — \(settings.prefs.brain.model)", action: nil, keyEquivalent: "")
+        let title = NSMenuItem(title: "JustDive — \(agent.demo ? "demo mode" : settings.prefs.brain.model)", action: nil, keyEquivalent: "")
         title.isEnabled = false
         menu.addItem(title)
         menu.addItem(.separator())
         menu.addItem(withTitle: state.handsFree ? "Stop Listening" : "Start Listening (tap ⌃⌥Space)", action: #selector(menuListen), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Type a Request… (⌃⌥T)", action: #selector(menuType), keyEquivalent: "").target = self
+        menu.addItem(withTitle: agent.demo ? "End Demo" : "Try the Demo (no key needed)", action: #selector(menuDemo), keyEquivalent: "").target = self
         menu.addItem(.separator())
 
         let modeItem = NSMenuItem(title: "Mode", action: nil, keyEquivalent: "")
@@ -410,4 +442,24 @@ extension AppController: NSMenuDelegate {
 
 extension Notification.Name {
     static let justDivePreviewVoice = Notification.Name("JustDivePreviewVoice")
+    static let justDiveStartDemo = Notification.Name("JustDiveStartDemo")
+}
+
+/// Writes the practice page to Application Support and opens it in the default browser.
+enum DemoMode {
+    @discardableResult
+    static func openPracticePage() -> URL? {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("JustDive", isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let url = dir.appendingPathComponent("practice.html")
+            try Demo.pageHTML.write(to: url, atomically: true, encoding: .utf8)
+            NSWorkspace.shared.open(url)
+            return url
+        } catch {
+            Log.write("practice page: \(error)")
+            return nil
+        }
+    }
 }
