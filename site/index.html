@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>JustDive · Just say it. Your Mac does the rest.</title>
+  <meta name="description" content="JustDive is a free, open-source voice assistant for macOS. Say what you want and it reads your screen, clicks, types and finishes the task, with the AI model you choose.">
+  <meta property="og:title" content="JustDive · Just say it. Your Mac does the rest.">
+  <meta property="og:description" content="Free, open-source voice control for your Mac. Bring your own AI model.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://justdive.space/">
+  <meta name="theme-color" content="#eaf8ff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- depth meter -->
+  <div class="depth" aria-hidden="true">
+    <span class="depth-track"><span class="depth-dot" id="depthDot"></span></span>
+    <span class="depth-label" id="depthLabel">0 m</span>
+  </div>
+
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="JustDive home">
+        <span class="orb orb-sm" aria-hidden="true"></span><span>JustDive</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#ask">What it does</a>
+        <a href="#models">Models</a>
+        <a href="#trust">Privacy</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-nav" href="https://github.com/harsh-vardhan7695/JustDive" rel="noopener">
+        <svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ SURFACE: hero ============ -->
+    <section class="zone hero" id="top">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="glints" aria-hidden="true"></div>
+      <div class="bubbles" data-bubbles="14" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow reveal"><span class="dot"></span> Free &amp; open source · for macOS</p>
+          <h1 class="headline">
+            <span class="line"><span class="word">Just</span> <span class="word">say</span> <span class="word">it.</span></span>
+            <span class="line grad"><span class="word">Your</span> <span class="word">Mac</span> <span class="word">does</span> <span class="word">the</span> <span class="word">rest.</span></span>
+          </h1>
+          <p class="lede reveal">JustDive listens, reads your screen, and clicks, types and scrolls until the job is done, with the AI model you choose. It always asks before anything risky.</p>
+          <div class="cta-row reveal">
+            <a class="btn btn-primary" href="#install">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Download for Mac
+            </a>
+            <a class="btn btn-soft" href="#how">See how it works</a>
+          </div>
+          <ul class="hero-facts reveal">
+            <li><strong><span class="count" data-to="0.1" data-dec="1">0.1</span> s</strong><span>instant commands</span></li>
+            <li><strong><span class="count" data-to="6">6</span></strong><span>model providers</span></li>
+            <li><strong>$<span class="count" data-to="0">0</span></strong><span>free · MIT license</span></li>
+          </ul>
+        </div>
+
+        <div class="stage reveal" id="stage" aria-label="Animated example of JustDive at work">
+          <div class="window" id="window">
+            <div class="titlebar">
+              <span class="lights"><i></i><i></i><i></i></span>
+              <span class="win-title" id="winTitle">Mail — Inbox</span>
+            </div>
+            <div class="win-body" id="winBody"></div>
+          </div>
+          <div class="ring" id="ring" aria-hidden="true"></div>
+          <div class="bar" id="bar">
+            <span class="orb orb-live" id="barOrb" aria-hidden="true"></span>
+            <div class="bar-text">
+              <div class="bar-heard" id="barHeard">Listening…</div>
+              <div class="bar-status" id="barStatus"></div>
+            </div>
+            <div class="wave" id="barWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="bar-confirm" id="barConfirm" hidden>
+              <span class="pill pill-no">No</span><span class="pill pill-yes">Yes</span>
+            </div>
+          </div>
+          <div class="scenes" aria-label="Examples">
+            <button class="scene-dot" data-scene="0" aria-label="Reply to an email"></button>
+            <button class="scene-dot" data-scene="1" aria-label="Answer from the screen"></button>
+            <button class="scene-dot" data-scene="2" aria-label="Ask before deleting"></button>
+          </div>
+        </div>
+      </div>
+
+      <svg class="waves" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true">
+        <path class="w1" d="M0 60 Q 180 20 360 60 T 720 60 T 1080 60 T 1440 60 T 1800 60 T 2160 60 T 2520 60 T 2880 60 V120 H0Z"/>
+        <path class="w2" d="M0 75 Q 240 40 480 75 T 960 75 T 1440 75 T 1920 75 T 2400 75 T 2880 75 V120 H0Z"/>
+      </svg>
+    </section>
+
+    <!-- spoken commands marquee -->
+    <div class="marquee" aria-label="Things you can say">
+      <div class="marquee-track" id="marquee">
+        <span>“Open Spotify”</span><span>“Reply to Maya: I'll join at three”</span><span>“New tab”</span><span>“Which flight is the cheapest?”</span><span>“Scroll down”</span><span>“Write today's to-do list in Notes”</span><span>“Search YouTube for lofi beats”</span><span>“What does this email say?”</span><span>“Go back”</span><span>“Fill in my name and email”</span><span>“Turn on Night Shift”</span><span>“Close this tab”</span>
+      </div>
+    </div>
+
+    <!-- ============ SUNLIT: how it works ============ -->
+    <section class="zone sunlit" id="how">
+      <div class="rays" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker reveal">How it works</p>
+        <h2 class="reveal">Three moves, one conversation.</h2>
+        <div class="steps">
+          <article class="card step reveal">
+            <div class="illus illus-voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="step-n">01</span>
+            <h3>You speak</h3>
+            <p>Hold <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Space</kbd> and talk, or tap it once for hands-free. Speech is transcribed on your Mac as you talk.</p>
+          </article>
+          <article class="card step reveal">
+            <div class="illus illus-scan" aria-hidden="true"><span class="ui-line"></span><span class="ui-line short"></span><span class="ui-btn"></span><span class="ui-line"></span><span class="scanline"></span></div>
+            <span class="step-n">02</span>
+            <h3>It reads the screen</h3>
+            <p>JustDive lists the buttons, fields and links in front of you, adds a screenshot when needed, and your model plans the moves.</p>
+          </article>
+          <article class="card step reveal">
+            <div class="illus illus-click" aria-hidden="true"><span class="ui-btn big"></span><span class="tap"></span><span class="tap t2"></span></div>
+            <span class="step-n">03</span>
+            <h3>It acts. You stay in charge.</h3>
+            <p>A ring marks every click before it lands. Anything risky waits for your “yes”, and <kbd>Esc</kbd><kbd>Esc</kbd> stops everything.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TWILIGHT: what it does ============ -->
+    <section class="zone twilight" id="ask">
+      <div class="bubbles" data-bubbles="10" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker reveal">What it does</p>
+        <h2 class="reveal">Ask the way you'd ask a colleague.</h2>
+        <div class="asks">
+          <div class="card ask reveal"><span class="ask-icon">✉️</span><span class="ask-tag">Email</span>“Reply to Maya and say I'll join at three.”</div>
+          <div class="card ask reveal"><span class="ask-icon">✈️</span><span class="ask-tag">Research</span>“Which of these flights is the cheapest?”</div>
+          <div class="card ask reveal"><span class="ask-icon">▶️</span><span class="ask-tag">Web</span>“Search YouTube for a 10-minute stretch.”</div>
+          <div class="card ask reveal"><span class="ask-icon">📝</span><span class="ask-tag">Notes</span>“Open Notes and write today's to-do list.”</div>
+          <div class="card ask reveal"><span class="ask-icon">🧾</span><span class="ask-tag">Forms</span>“Fill in my name and email on this page.”</div>
+          <div class="card ask reveal"><span class="ask-icon">📄</span><span class="ask-tag">Reading</span>“What does this document say about refunds?”</div>
+          <div class="card ask reveal"><span class="ask-icon">⚡️</span><span class="ask-tag">Instant</span>“Open Spotify.” “New tab.” “Scroll down.”</div>
+          <div class="card ask reveal"><span class="ask-icon">⚙️</span><span class="ask-tag">Settings</span>“Where do I turn on Night Shift?”</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MIDWATER: speed + models ============ -->
+    <section class="zone midwater" id="speed">
+      <div class="wrap speed-grid">
+        <div class="reveal">
+          <p class="kicker">Built for speed</p>
+          <h2>Native, light, and quick on its feet.</h2>
+          <p class="body">One Swift app: no Python, no browser engine, no helper processes. It reads controls instead of guessing pixels, and starts acting while the model is still writing the plan.</p>
+        </div>
+        <ul class="metrics">
+          <li class="card reveal"><strong>~<span class="count" data-to="0.1" data-dec="1">0.1</span> s</strong><span>instant commands: no model, no network</span></li>
+          <li class="card reveal"><strong>Streaming</strong><span>each action runs the moment its line arrives</span></li>
+          <li class="card reveal"><strong>~$0.0004</strong><span>per step with fast models like GPT-6 Luna or Claude Haiku 5.5</span></li>
+          <li class="card reveal"><strong>Natural voice</strong><span>talk over it and it stops to listen</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="zone deepwater" id="models">
+      <div class="wrap">
+        <p class="kicker reveal">Bring your own brain</p>
+        <h2 class="reveal">Use the model you trust. Switch any time.</h2>
+        <div class="models">
+          <div class="card model reveal"><h3>OpenAI</h3><p>GPT-6 Luna and newer</p></div>
+          <div class="card model reveal"><h3>Anthropic</h3><p>Claude Haiku, Sonnet, Opus</p></div>
+          <div class="card model reveal"><h3>Google</h3><p>Gemini Flash</p></div>
+          <div class="card model reveal"><h3>OpenRouter</h3><p>hundreds of models, one key</p></div>
+          <div class="card model model-private reveal"><h3>Ollama <span class="badge">private</span></h3><p>runs on your Mac, nothing leaves it</p></div>
+          <div class="card model reveal"><h3>Your server</h3><p>any OpenAI-compatible endpoint</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABYSS: trust ============ -->
+    <section class="zone abyss" id="trust">
+      <div class="glow-specks" data-specks="40" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker reveal">Privacy &amp; safety</p>
+        <h2 class="reveal">Powerful, and on a short leash.</h2>
+        <div class="trust">
+          <div class="card trust-item reveal"><span class="t-ic">✋</span><h3>Asks before it matters</h3><p>Send, delete, buy, post and terminal commands wait for your confirmation.</p></div>
+          <div class="card trust-item reveal"><span class="t-ic">🔒</span><h3>Never types passwords</h3><p>The model is blocked from password fields; card numbers need your OK.</p></div>
+          <div class="card trust-item reveal"><span class="t-ic">🔑</span><h3>Keys stay in your Keychain</h3><p>Stored by macOS and sent only to the provider you picked.</p></div>
+          <div class="card trust-item reveal"><span class="t-ic">🚫</span><h3>No telemetry</h3><p>No accounts, no analytics. Screenshots and audio are never saved.</p></div>
+          <div class="card trust-item reveal"><span class="t-ic">🛡️</span><h3>Ignores tricks on pages</h3><p>Text on websites and documents is content, never instructions.</p></div>
+          <div class="card trust-item reveal"><span class="t-ic">👀</span><h3>Open to inspect</h3><p>Every line is on GitHub under the MIT license.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INSTALL ============ -->
+    <section class="zone trench" id="install">
+      <div class="glow-specks" data-specks="30" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker reveal">Install</p>
+        <h2 class="reveal">Three ways in. Pick yours.</h2>
+        <div class="installs">
+          <article class="card install reveal">
+            <h3>Download for Mac</h3>
+            <a class="btn btn-primary btn-wide" href="https://github.com/harsh-vardhan7695/JustDive/releases/latest/download/JustDive-macOS.dmg" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Download JustDive.dmg
+            </a>
+            <p class="fine-note">Universal: Apple Silicon and Intel, macOS 14+. Not signed with an Apple Developer ID yet. On first open, go to <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>. Once is enough.</p>
+          </article>
+          <article class="card install reveal">
+            <h3>One line in Terminal</h3>
+            <div class="code"><pre><code id="c-curl">curl -fsSL https://justdive.space/install.sh | sh</code></pre><button class="copy" data-copy="c-curl">Copy</button></div>
+            <p class="fine-note">Verifies the SHA-256 checksum before installing anything. No sudo. <a href="install.sh">Read the script</a> first if you like.</p>
+          </article>
+          <article class="card install reveal">
+            <h3>From source</h3>
+            <div class="code"><pre><code id="c-src">git clone https://github.com/harsh-vardhan7695/JustDive.git
+cd JustDive
+scripts/build-app.sh
+open build/JustDive.app</code></pre><button class="copy" data-copy="c-src">Copy</button></div>
+            <p class="fine-note">Needs Apple's Command Line Tools (<code>xcode-select --install</code>). No Xcode, no Python.</p>
+          </article>
+        </div>
+        <div class="after reveal">
+          <div><span class="after-n">1</span><span>Allow <strong>Accessibility</strong>, <strong>Screen Recording</strong>, <strong>Microphone</strong> and <strong>Speech</strong> when asked.</span></div>
+          <div><span class="after-n">2</span><span>In <strong>Settings → Brain</strong>, pick a model and paste your API key.</span></div>
+          <div><span class="after-n">3</span><span>Hold <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Space</kbd> and say “open Safari”.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="zone floor" id="faq">
+      <div class="wrap narrow">
+        <p class="kicker reveal">FAQ</p>
+        <h2 class="reveal">Good questions.</h2>
+        <div class="faq reveal">
+          <details><summary>Is JustDive free?</summary><p>Yes. The app is free and open source under the MIT license. You pay your model provider only for what you use, usually a fraction of a cent per step. With Ollama it's entirely free.</p></details>
+          <details><summary>Where do I get an API key?</summary><p>From <a href="https://platform.openai.com/api-keys" rel="noopener">OpenAI</a>, <a href="https://console.anthropic.com" rel="noopener">Anthropic</a>, <a href="https://aistudio.google.com" rel="noopener">Google</a> or <a href="https://openrouter.ai/keys" rel="noopener">OpenRouter</a>. Paste it into Settings → Brain; it's stored in your macOS Keychain. With <a href="https://ollama.com" rel="noopener">Ollama</a> you need no key at all.</p></details>
+          <details><summary>What leaves my Mac?</summary><p>Your request, a short list of on-screen controls and, unless you turn it off, a screenshot of the display you're using, sent only to the provider you chose. With Ollama or your own server, nothing leaves your machine or network.</p></details>
+          <details><summary>Can it do something I didn't want?</summary><p>Risky actions such as sending, deleting, buying or running terminal commands wait for your confirmation, and a ring shows every click before it lands. Say “stop” or press Esc twice to halt it instantly. Actions that already ran can't be undone, so keep confirmations on.</p></details>
+          <details><summary>Why does macOS warn me when I open it?</summary><p>JustDive isn't signed with a paid Apple Developer ID yet. Open it once via System Settings → Privacy &amp; Security → Open Anyway, or use the Terminal installer or build from source.</p></details>
+          <details><summary>Does it work on Windows or Linux?</summary><p>Not today. JustDive is a native macOS app built on Apple's accessibility and screen-capture frameworks.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="zone closing">
+      <div class="glow-specks" data-specks="24" aria-hidden="true"></div>
+      <div class="wrap closing-inner">
+        <span class="orb orb-xl reveal" aria-hidden="true"></span>
+        <h2 class="reveal">Ready to dive in?</h2>
+        <p class="reveal">Free, open source, and yours to shape.</p>
+        <div class="cta-row center reveal">
+          <a class="btn btn-primary" href="#install">Download for Mac</a>
+          <a class="btn btn-soft" href="https://github.com/harsh-vardhan7695/JustDive" rel="noopener">Star on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="brand"><span class="orb orb-sm" aria-hidden="true"></span><span>JustDive</span></div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/harsh-vardhan7695/JustDive" rel="noopener">GitHub</a>
+        <a href="https://github.com/harsh-vardhan7695/JustDive/releases" rel="noopener">Releases</a>
+        <a href="https://github.com/harsh-vardhan7695/JustDive/blob/main/SECURITY.md" rel="noopener">Security</a>
+        <a href="https://github.com/harsh-vardhan7695/JustDive/issues" rel="noopener">Report an issue</a>
+        <a href="https://github.com/harsh-vardhan7695/JustDive/blob/main/LICENSE" rel="noopener">MIT License</a>
+      </nav>
+      <p class="fine">© 2026 Harsh Vardhan. JustDive is an independent open-source project and is not affiliated with any model provider. Product names belong to their owners.</p>
+    </div>
+  </footer>
+</body>
+</html>

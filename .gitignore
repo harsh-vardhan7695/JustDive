@@ -13,3 +13,4 @@ build/
 
 # Private presentation notes
 demo/
+.build-x86/

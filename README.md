@@ -15,7 +15,19 @@ JustDive is an open-source, voice-driven assistant for macOS. You say what you w
 - Swift 6 toolchain: Xcode, or just the Command Line Tools (`xcode-select --install`)
 - An API key for at least one model provider, or Ollama for a fully local setup
 
-## Quick start
+## Install
+
+Website: **[justdive.space](https://justdive.space)**. Pick one of three ways:
+
+**1. Download for Mac.** Get [JustDive-macOS.dmg](https://github.com/harsh-vardhan7695/JustDive/releases/latest/download/JustDive-macOS.dmg) (universal: Apple Silicon and Intel) and drag JustDive to Applications. It isn't signed with an Apple Developer ID yet, so on first open go to **System Settings → Privacy & Security** and click **Open Anyway**. Once is enough.
+
+**2. One line in Terminal.** Downloads the latest release, verifies its SHA-256 checksum, and installs it. No sudo. ([read the script](site/install.sh))
+
+```sh
+curl -fsSL https://justdive.space/install.sh | sh
+```
+
+**3. From source.**
 
 ```sh
 git clone https://github.com/harsh-vardhan7695/JustDive.git
@@ -24,6 +36,8 @@ scripts/make-signing-cert.sh   # optional, once: keeps permissions across rebuil
 scripts/build-app.sh           # builds build/JustDive.app
 open build/JustDive.app
 ```
+
+## First run
 
 On first launch, Settings opens on **Permissions**. Grant all four to **JustDive**:
 
@@ -180,6 +194,8 @@ On the command line, permissions belong to the terminal that runs it, and keys c
 | `Sources/JustDive/HUD.swift`, `Overlay.swift` | Floating bar and target marker |
 | `Sources/JustDive/SettingsView.swift`, `Settings.swift` | Settings window, Keychain |
 | `Sources/JustDive/main.swift` | App controller, menu bar, command line |
+| `site/` | The website at justdive.space, plus `install.sh` |
+| `scripts/release.sh` | Builds the universal app and the release DMG |
 
 ## Contributing
 
