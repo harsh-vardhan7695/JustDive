@@ -14,3 +14,4 @@ build/
 # Private presentation notes
 demo/
 .build-x86/
+benchmarks/raw/

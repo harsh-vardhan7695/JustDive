@@ -296,6 +296,7 @@ public enum Pricing {
     public static func rates(_ model: String) -> (Double, Double)? {
         let m = model.lowercased()
         if m.contains("haiku-5") || m.contains("haiku-5.5") { return (0.10, 0.50) }
+        if m.contains("gpt-6-luna") { return (0.10, 0.50) }
         if m.contains("sonnet-5") { return (2.0, 10.0) }
         if m.contains("opus-5-5") { return (4.0, 20.0) }
         if m.contains("opus") { return (5.0, 25.0) }

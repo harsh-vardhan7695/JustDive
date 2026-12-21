@@ -1,0 +1,4 @@
+brain: openai gpt-6-luna · screenshot 1280px · mode act
+answer: The standing desk costs ₹18,499.
+status: 
+phase: answered · done 1.10s · $0.0003 · wall 1.10s

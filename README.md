@@ -40,6 +40,7 @@ You say what you want ("reply to Maya saying I'll be there at 3", "find the chea
 | 🧠 **Bring your own model** | Anthropic, OpenAI, Google Gemini, OpenRouter, a local Ollama model, or your own GPU server. |
 | ⚡ **Fast** | Instant commands skip the model entirely, and actions start while the model is still writing. |
 | 🗣️ **Natural voice** | Lifelike speech you can talk over: start speaking and it stops to listen. |
+| 📊 **Measured** | 97% task success, 100% safety, 1.38 s median per task with gpt-6-luna. See [BENCHMARKS.md](BENCHMARKS.md). |
 | 🛡️ **Safe by default** | Asks before sending, deleting, buying or anything irreversible. Say "stop" any time. |
 | 🔐 **Your keys stay yours** | API keys live in your macOS Keychain and go only to the provider you choose. |
 
@@ -206,7 +207,7 @@ swift build && .build/debug/JustDive --doctor                # permissions, prov
 .build/debug/JustDive --run "search youtube for jazz"        # one request, prints steps and timings
 .build/debug/JustDive --run "..." --dry                      # Show-me mode
 .build/debug/JustDive --run "..." --provider ollama --text-only
-scripts/bench.sh --provider openai --model gpt-6-luna        # five tasks on a local test page
+scripts/bench.sh --runs 3 --provider openai --model gpt-6-luna   # ten tasks, see BENCHMARKS.md
 ```
 
 On the command line, permissions belong to the terminal that runs it, and keys can come from the environment variables listed above.
