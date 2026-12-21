@@ -421,7 +421,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         Log.write("demo started")
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             guard let self, self.agent.demo else { return }
-            self.agent.speaker.say("Demo mode is on. Tap Control Option Space, then say: reply to Maya and say I'll join at three.")
+            self.agent.speaker.say("Demo mode is on. Tap Control Option Space, then say: reply to Prakash and say I'll join at three.")
         }
     }
 

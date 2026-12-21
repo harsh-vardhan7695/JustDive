@@ -32,7 +32,7 @@
 
 ---
 
-You say what you want ("reply to Maya saying I'll be there at 3", "find the cheapest flight on this page", "open Notes and write my to-do list") and JustDive reads your screen, plans the steps with an AI model of your choice, and works the mouse and keyboard to get it done. It asks before anything risky, and you can stop it at any time.
+You say what you want ("reply to Prakash saying I'll be there at 3", "find the cheapest flight on this page", "open Notes and write my to-do list") and JustDive reads your screen, plans the steps with an AI model of your choice, and works the mouse and keyboard to get it done. It asks before anything risky, and you can stop it at any time.
 
 | | |
 |---|---|
@@ -81,7 +81,7 @@ On first launch, Settings opens on **Permissions**. Grant all four to **JustDive
 - **Microphone**: hear you
 - **Speech Recognition**: on-device transcription
 
-**No key yet? Try the demo first.** Choose **Try the Demo** in the JustDive menu (or in Settings → Brain). A practice inbox opens in your browser, and you can say *"Reply to Maya and say I'll join at three"*, *"Which flight is the cheapest?"*, *"Search my mail for invoice"* or *"Delete all my emails"*. JustDive really reads the page, moves the mouse, types, and asks before sending or deleting. Only the planning is scripted, so nothing goes to any AI provider and nothing costs money. It needs Accessibility only.
+**No key yet? Try the demo first.** Choose **Try the Demo** in the JustDive menu (or in Settings → Brain). A practice inbox opens in your browser, and you can say *"Reply to Prakash and say I'll join at three"*, *"Which flight is the cheapest?"*, *"Search my mail for invoice"* or *"Delete all my emails"*. JustDive really reads the page, moves the mouse, types, and asks before sending or deleting. Only the planning is scripted, so nothing goes to any AI provider and nothing costs money. It needs Accessibility only.
 
 Then open **Settings → Brain**, pick a provider and model, paste your API key, press **Save**, then **Test connection**. Where to get a key:
 

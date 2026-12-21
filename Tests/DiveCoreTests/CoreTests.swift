@@ -101,7 +101,7 @@ import Testing
     }
 
     @Test func leavesHardRequestsToThePlanner() {
-        #expect(m.match("reply to Maya saying I'm in") == nil)
+        #expect(m.match("reply to Prakash saying I'm in") == nil)
         #expect(m.match("click the blue button") == nil)
         #expect(m.match("what does this page say") == nil)
     }
@@ -222,10 +222,10 @@ import Testing
         func b(_ id: Int, _ label: String, _ role: String = "button") -> UIElement {
             UIElement(id: id, role: role, label: label, frame: Rect(x: 0, y: Double(id * 30), w: 200, h: 24))
         }
-        let els = [b(1, "Search mail", "field"), b(2, "Search"), b(3, "Delete all 214 emails"), b(4, "Reply to Maya"),
-                   b(5, "SkyLark 214 · 06:05 → 08:55 · nonstop · ₹5,240"),
-                   b(6, "Monsoon Air 88 · 07:10 → 09:55 · nonstop · ₹4,180"),
-                   b(7, "Bluefin 402 · 09:30 → 13:40 · 1 stop · ₹4,620")] + extra
+        let els = [b(1, "Search mail", "field"), b(2, "Search"), b(3, "Delete all 214 emails"), b(4, "Reply to Prakash"),
+                   b(5, "IndiGo 6E-2134 · 06:00 → 08:50 · nonstop · ₹6,245"),
+                   b(6, "Akasa Air QP-1335 · 05:10 → 07:05 · nonstop · ₹5,967"),
+                   b(7, "Air India Express IX-1581 · 15:50 → 17:40 · nonstop · ₹5,998")] + extra
         return Observation(appName: "Safari", bundleID: "com.apple.Safari", windowTitle: "JustDive practice", elements: els, map: nil, jpeg: nil)
     }
     func plan(_ request: String, _ obs: Observation, steps: [Prompt.Step] = []) -> [Action] {
@@ -233,17 +233,17 @@ import Testing
     }
 
     @Test func replyTakesTwoTurns() {
-        #expect(plan("Reply to Maya and say I'll join at three", page()) == [.click(.element(4)), .wait(0.3)])
+        #expect(plan("Reply to Prakash and say I'll join at three", page()) == [.click(.element(4)), .wait(0.3)])
         let open = page([UIElement(id: 8, role: "textarea", label: "Message body", frame: Rect(x: 0, y: 0, w: 1, h: 1)),
                          UIElement(id: 9, role: "button", label: "Send reply", frame: Rect(x: 0, y: 0, w: 1, h: 1))])
-        let second = plan("Reply to Maya and say I'll join at three", open, steps: [Prompt.Step(lines: ["click 4"], results: ["ok"])])
-        #expect(second == [.type(.element(8), "Hi Maya, I'll join at three. Thanks!"), .click(.element(9)), .done("Replied to Maya")])
+        let second = plan("Reply to Prakash and say I'll join at three", open, steps: [Prompt.Step(lines: ["click 4"], results: ["ok"])])
+        #expect(second == [.type(.element(8), "Hi Prakash, I'll join at three. Thanks!"), .click(.element(9)), .done("Replied to Prakash")])
     }
 
     @Test func readsTheCheapestFlightOffTheScreen() {
         let a = plan("which flight is the cheapest", page())
         #expect(a.first == .hover(.element(6)))
-        #expect(a.contains(.say("The cheapest is Monsoon Air 88 at 07:10, nonstop, for ₹4,180.")))
+        #expect(a.contains(.say("The cheapest is Akasa Air QP-1335 at 05:10, nonstop, for ₹5,967.")))
     }
 
     @Test func searchAndDelete() {

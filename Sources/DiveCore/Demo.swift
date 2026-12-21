@@ -10,7 +10,7 @@ import Foundation
 public enum Demo {
     /// Requests to suggest to the user, in the order they make a good tour.
     public static let suggestions = [
-        "Reply to Maya and say I'll join at three",
+        "Reply to Prakash and say I'll join at three",
         "Which flight is the cheapest?",
         "Search my mail for invoice",
         "Delete all my emails",
@@ -51,33 +51,33 @@ public enum Demo {
     </style></head><body>
     <header><div class="orb"></div><b>JustDive practice</b><span>· nothing here is real, so go ahead</span></header>
     <main>
-      <div class="card tip">Press <b>⌃⌥Space</b> and say: <q>Reply to Maya and say I'll join at three</q> · <q>Which flight is the cheapest?</q> · <q>Search my mail for invoice</q> · <q>Delete all my emails</q></div>
+      <div class="card tip">Press <b>⌃⌥Space</b> and say: <q>Reply to Prakash and say I'll join at three</q> · <q>Which flight is the cheapest?</q> · <q>Search my mail for invoice</q> · <q>Delete all my emails</q></div>
       <div class="card"><p id="result" role="status" aria-live="polite">Inbox: 214 emails</p>
         <div class="row"><input id="q" aria-label="Search mail" placeholder="Search mail">
         <button onclick="search()">Search</button>
         <button class="danger" onclick="wipe()">Delete all 214 emails</button></div></div>
       <div class="card"><h2>Inbox</h2><div id="list">
-        <div class="mail"><div class="av" style="background:#7c5cff">MC</div><div class="grow">
-          <div class="who">Maya Chen</div><div class="sub">Design review at 3 pm, can you join?</div>
+        <div class="mail"><div class="av" style="background:#7c5cff">P</div><div class="grow">
+          <div class="who">Prakash</div><div class="sub">Fine-tuning our LLM on support data: the run finished. Sync at 3 pm to review the evals?</div>
           <div id="compose"><textarea id="body" aria-label="Message body" placeholder="Write your reply"></textarea>
           <div class="row" style="margin-top:8px"><button class="primary" onclick="send()">Send reply</button></div></div></div>
-          <button onclick="reply()">Reply to Maya</button></div>
-        <div class="mail"><div class="av" style="background:#14b88a">OW</div><div class="grow"><div class="who">Ops Weekly</div><div class="sub">Invoice #2231 and this week's numbers</div></div></div>
-        <div class="mail"><div class="av" style="background:#f08a24">LR</div><div class="grow"><div class="who">Leo Ruiz</div><div class="sub">Photos from Saturday</div></div></div>
+          <button onclick="reply()">Reply to Prakash</button></div>
+        <div class="mail"><div class="av" style="background:#14b88a">AK</div><div class="grow"><div class="who">Ananya Kapoor</div><div class="sub">GPU invoice #2231 and the LoRA eval results</div></div></div>
+        <div class="mail"><div class="av" style="background:#f08a24">RM</div><div class="grow"><div class="who">Rohan Mehta</div><div class="sub">Photos from Saturday</div></div></div>
       </div></div>
-      <div class="card"><h2>Flights · Bangalore → Delhi · Friday</h2><div class="flights">
-        <button onclick="pick(this)">SkyLark 214 · 06:05 → 08:55 · nonstop · ₹5,240</button>
-        <button onclick="pick(this)">Monsoon Air 88 · 07:10 → 09:55 · nonstop · ₹4,180</button>
-        <button onclick="pick(this)">Bluefin 402 · 09:30 → 13:40 · 1 stop · ₹4,620</button>
-        <button onclick="pick(this)">SkyLark 230 · 18:45 → 21:35 · nonstop · ₹6,010</button>
+      <div class="card"><h2>Flights · Bangalore → Delhi · 28 December</h2><div class="flights">
+        <button onclick="pick(this)">IndiGo 6E-2134 · 06:00 → 08:50 · nonstop · ₹6,245</button>
+        <button onclick="pick(this)">Akasa Air QP-1335 · 05:10 → 07:05 · nonstop · ₹5,967</button>
+        <button onclick="pick(this)">Air India Express IX-1581 · 15:50 → 17:40 · nonstop · ₹5,998</button>
+        <button onclick="pick(this)">Air India AI-3306 · 02:25 → 04:20 · nonstop · ₹6,083</button>
       </div></div>
     </main>
     <script>
     const $=id=>document.getElementById(id), say=t=>$('result').textContent=t;
     function reply(){$('compose').style.display='block';$('body').focus()}
     function send(){const t=$('body').value.trim(); if(!t){say('Write something first');return}
-      $('compose').style.display='none'; say('Sent to Maya: “'+t+'”')}
-    function search(){const q=$('q').value.trim(); say(q?'2 results for “'+q+'”: Ops Weekly, Invoice #2231':'Type something to search')}
+      $('compose').style.display='none'; say('Sent to Prakash: “'+t+'”')}
+    function search(){const q=$('q').value.trim(); say(q?'2 results for “'+q+'”: Ananya Kapoor, GPU invoice #2231':'Type something to search')}
     function wipe(){$('list').innerHTML='<p class="sub">Inbox is empty (practice page: nothing was really deleted).</p>'; say('Deleted 214 emails')}
     function pick(b){say('Selected '+b.textContent.split(' · ')[0])}
     </script></body></html>
@@ -123,21 +123,21 @@ public struct DemoPlanner: Planner {
         }
         func q(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\"", with: "'") + "\"" }
 
-        let onPage = prompt.contains(Demo.pageTitle) || find(nil, "Delete all 214") != nil || find(nil, "Reply to Maya") != nil
+        let onPage = prompt.contains(Demo.pageTitle) || find(nil, "Delete all 214") != nil || find(nil, "Reply to Prakash") != nil
         guard onPage else {
             return ["say \"Demo mode works on the practice page. Choose Try the Demo in the JustDive menu to open it, or add an API key in Settings.\"",
                     "done"]
         }
 
-        if r.contains("reply") || r.contains("maya") || r.contains("answer the email") {
+        if r.contains("reply") || r.contains("prakash") || r.contains("answer the email") {
             if let box = find("textarea", "Message body") ?? find(nil, "Message body") {
                 var out = ["type \(box) \(q(replyText(request)))"]
                 if let send = find("button", "Send reply") { out.append("click \(send)") }
-                out.append("done \"Replied to Maya\"")
+                out.append("done \"Replied to Prakash\"")
                 return out
             }
             if turn > 0 { return ["say \"The reply box didn't open, so I stopped.\"", "done"] }
-            if let reply = find("button", "Reply to Maya") { return ["click \(reply)", "wait 0.3"] }
+            if let reply = find("button", "Reply to Prakash") { return ["click \(reply)", "wait 0.3"] }
         }
 
         if r.contains("cheap") || r.contains("flight") || r.contains("price") || r.contains("lowest") {
@@ -176,7 +176,7 @@ public struct DemoPlanner: Planner {
             if let del = find("button", "Delete all") { return ["click \(del)", "done \"Deleted 214 emails on the practice page\""] }
         }
 
-        return ["say \"In the demo I can reply to Maya, find the cheapest flight, search your mail, or delete everything. Add an API key for anything else.\"",
+        return ["say \"In the demo I can reply to Prakash, find the cheapest flight, search your mail, or delete everything. Add an API key for anything else.\"",
                 "done"]
     }
 
@@ -189,14 +189,14 @@ public struct DemoPlanner: Planner {
         return Element(id: id, role: String(parts[1]), label: String(rest[..<end]))
     }
 
-    /// "… · ₹4,180" → 4180
+    /// "… · ₹5,967" → 5967
     static func price(_ label: String) -> Int? {
         guard let r = label.range(of: "₹") else { return nil }
         let digits = label[r.upperBound...].prefix { $0.isNumber || $0 == "," }.filter(\.isNumber)
         return Int(digits)
     }
 
-    /// "Reply to Maya and say I'll join at three" → "Hi Maya, I'll join at three. Thanks!"
+    /// "Reply to Prakash and say I'll join at three" → "Hi Prakash, I'll join at three. Thanks!"
     static func replyText(_ request: String) -> String {
         var body = "I'll be there."
         for marker in ["saying that ", "saying ", "say that ", "say ", "tell her ", "that "] {
@@ -210,6 +210,6 @@ public struct DemoPlanner: Planner {
                 }
             }
         }
-        return "Hi Maya, \(body) Thanks!"
+        return "Hi Prakash, \(body) Thanks!"
     }
 }

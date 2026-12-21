@@ -170,10 +170,10 @@
   function inbox() {
     title.textContent = "Mail — Inbox";
     body.replaceChildren(
-      row("MC", "av-1", "Maya Chen", "Design review at 3 pm — can you join?", "9:41"),
-      row("OW", "av-2", "Ops Weekly", "This week's numbers are in", "8:15"),
-      row("LR", "av-3", "Leo Ruiz", "Photos from Saturday 📸", "Yesterday"),
-      row("TD", "av-4", "Travel Desk", "Your trip options for Friday", "Yesterday"),
+      row("P", "av-1", "Prakash", "Fine-tuning our LLM: sync at 3 pm?", "9:41"),
+      row("AK", "av-2", "Ananya Kapoor", "LoRA eval results are in", "8:15"),
+      row("RM", "av-3", "Rohan Mehta", "Photos from Saturday 📸", "Yesterday"),
+      row("TD", "av-4", "Travel Desk", "Your trip options for 28 Dec", "Yesterday"),
     );
   }
 
@@ -183,16 +183,16 @@
       inbox();
       setBar("listening", "", "Listening…");
       await sleep(600, id);
-      await typeInto(heard, "Reply to Maya: I'll join at three.", id, 34);
+      await typeInto(heard, "Reply to Prakash: I'll join at three.", id, 34);
       setBar("working", null, "Reading the screen…");
       await sleep(700, id);
-      const maya = body.firstElementChild;
-      pointAt(maya); maya.classList.add("hl");
-      status.textContent = "Opening Maya's email";
+      const mail = body.firstElementChild;
+      pointAt(mail); mail.classList.add("hl");
+      status.textContent = "Opening Prakash's email";
       await sleep(900, id);
-      title.textContent = "Mail — Design review at 3 pm";
+      title.textContent = "Mail — Fine-tuning our LLM";
       const open = el("div");
-      open.append(row("MC", "av-1", "Maya Chen", "Hi! Design review at 3 pm today — can you join?", "9:41"));
+      open.append(row("P", "av-1", "Prakash", "Hi! The fine-tuning run on our support data finished. Can you join a sync at 3 pm to review the evals?", "9:41"));
       const reply = el("span", "fake-btn", "Reply");
       open.append(reply);
       body.replaceChildren(open);
@@ -200,13 +200,13 @@
       pointAt(reply); status.textContent = "Clicking Reply";
       await sleep(800, id);
       const compose = el("div", "compose");
-      compose.append(el("div", "to", "To: Maya Chen"));
+      compose.append(el("div", "to", "To: Prakash"));
       const typed = el("div", "typed");
       const send = el("span", "fake-btn", "Send");
       compose.append(typed, send);
       reply.remove(); open.append(compose);
       hideRing(); status.textContent = "Writing the reply";
-      await typeInto(typed, "Sure, I'll join at three. See you then!", id, 30);
+      await typeInto(typed, "Sure Prakash, I'll join at three. Let's go over the eval numbers.", id, 30);
       pointAt(send, true);
       setBar("confirming", null, "Should I send this email?");
       confirmBox.hidden = false;
@@ -217,17 +217,17 @@
       confirmBox.hidden = true;
       hideRing();
       compose.replaceWith(el("div", "toast", "✓ Reply sent"));
-      setBar("", "Reply to Maya: I'll join at three.", "Done in 4.2 s");
+      setBar("", "Reply to Prakash: I'll join at three.", "Done in 4.2 s");
       await sleep(2600, id);
     },
     // 1 — answer from what's on screen
     async (id) => {
-      title.textContent = "Flights — Bangalore → Delhi · Fri";
+      title.textContent = "Flights — Bangalore → Delhi · 28 Dec";
       const flights = [
-        ["SL", "av-1", "SkyLark 214", "06:05 → 08:55 · nonstop", "₹5,240"],
-        ["MA", "av-2", "Monsoon Air 88", "07:10 → 09:55 · nonstop", "₹4,180"],
-        ["BF", "av-3", "Bluefin 402", "09:30 → 13:40 · 1 stop", "₹4,620"],
-        ["SL", "av-4", "SkyLark 230", "18:45 → 21:35 · nonstop", "₹6,010"],
+        ["6E", "av-1", "IndiGo 6E-2134", "06:00 → 08:50 · nonstop", "₹6,245"],
+        ["QP", "av-2", "Akasa Air QP-1335", "05:10 → 07:05 · nonstop", "₹5,967"],
+        ["IX", "av-3", "Air India Express IX-1581", "15:50 → 17:40 · nonstop", "₹5,998"],
+        ["AI", "av-4", "Air India AI-3306", "02:25 → 04:20 · nonstop", "₹6,083"],
       ].map(([a, c, n, l, p]) => { const r = row(a, c, n, l, ""); r.lastChild.replaceWith(el("span", "price", p)); return r; });
       body.replaceChildren(...flights);
       setBar("listening", "", "Listening…");
@@ -237,7 +237,7 @@
       await sleep(900, id);
       pointAt(flights[1]); flights[1].classList.add("hl");
       await sleep(700, id);
-      setBar("", "Which flight is the cheapest?", "Monsoon Air 88 at 07:10, nonstop, for ₹4,180.");
+      setBar("", "Which flight is the cheapest?", "Akasa Air QP-1335 at 05:10, nonstop, for ₹5,967.");
       await sleep(3400, id);
       hideRing();
     },

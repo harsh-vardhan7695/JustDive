@@ -146,7 +146,7 @@ enum MCPServer {
     static let tools: [[String: Any]] = [
         [
             "name": "justdive_do",
-            "description": "Do something on the user's Mac. JustDive looks at the screen, then clicks and types to complete the request, for example \"reply to Maya saying I'll join at 3\" or \"open the latest invoice in Finder\". It returns the steps it took and any answer. Steps that send, delete, buy or post wait for the user to confirm on screen.",
+            "description": "Do something on the user's Mac. JustDive looks at the screen, then clicks and types to complete the request, for example \"reply to Prakash saying I'll join at 3\" or \"open the latest invoice in Finder\". It returns the steps it took and any answer. Steps that send, delete, buy or post wait for the user to confirm on screen.",
             "inputSchema": ["type": "object",
                             "properties": ["request": ["type": "string", "description": "What to do, in plain words, as you would say it to a person."]],
                             "required": ["request"]],
