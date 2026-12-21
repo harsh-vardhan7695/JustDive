@@ -62,8 +62,8 @@ final class Executor: @unchecked Sendable {
             return "ok"
         case .scroll(let dir, let amount, let t):
             var p: (Double, Double)?
-            if let t { let c = try point(t, obs); p = (c.x, c.y) }
-            else if let w = obs?.windowFrame { p = (w.midX, w.y + w.h * 0.55) }
+            if let t { let c = try point(t, obs); p = (Double(c.x), Double(c.y)) }
+            else if let w = obs?.windowFrame { p = (Double(w.midX), Double(w.y + w.h * 0.55)) }
             try await scroll(dir, amount: amount, at: p)
             return "ok"
         case .drag(let a, let b):
