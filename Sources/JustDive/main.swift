@@ -5,6 +5,7 @@
 //   JustDive --run "open safari and search for tides" [--dry] [--provider anthropic] [--model claude-sonnet-5-5] [--text-only]
 //   JustDive --observe [out.jpg]     print what the planner would see
 //   JustDive --doctor                permissions, provider and key status
+//   JustDive --mcp                   MCP server on stdio for AI tools (relays to the running app)
 //   JustDive --practice              open the demo practice page;  add --demo to --run to use the scripted brain
 
 import AppKit
@@ -17,7 +18,10 @@ func argValue(_ name: String) -> String? {
     return args[i + 1]
 }
 
-if args.contains("--run") || args.contains("--observe") || args.contains("--doctor") || args.contains("--practice") {
+if args.contains("--mcp") {
+    MCPServer.run()
+    exit(0)
+} else if args.contains("--run") || args.contains("--observe") || args.contains("--doctor") || args.contains("--practice") {
     Log.echo = args.contains("--verbose")
     Task { @MainActor in
         await CLI.main()
@@ -190,7 +194,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         hotkeys.onTalkDown = { [weak self] in self?.talkDown() }
         hotkeys.onTalkUp = { [weak self] in self?.talkUp() }
         hotkeys.onType = { [weak self] in self?.beginTyping() }
-        hotkeys.onConfirm = { [weak self] yes in self?.agent.confirm(yes) }
+        hotkeys.onConfirm = { [weak self] yes in self?.agent.confirm(yes, via: "key") }
         hotkeys.onEscapeTwice = { [weak self] in
             self?.agent.stop()
             self?.setHandsFree(false)
@@ -200,7 +204,8 @@ final class AppController: NSObject, NSApplicationDelegate {
 
         // Return/Escape answer confirmations only while one is showing.
         stateWatcher = state.$confirmText.sink { [weak self] text in self?.hotkeys.captureConfirmKeys(text != nil) }
-        prefsWatcher = settings.$prefs.sink { [weak self] _ in DispatchQueue.main.async { self?.configureEars() } }
+        prefsWatcher = settings.$prefs.sink { [weak self] _ in DispatchQueue.main.async { self?.configureEars(); self?.configureBridge() } }
+        configureBridge()
 
         buildStatusItem()
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
@@ -232,6 +237,54 @@ final class AppController: NSObject, NSApplicationDelegate {
         state.status = "\(names.joined(separator: " and ")) is used by another app — quit it, then reopen JustDive"
         state.phase = .failed
         Log.write("shortcut taken by another app: \(names)")
+    }
+
+    // MARK: MCP bridge
+
+    var bridge: BridgeServer?
+
+    /// Start or stop the socket other apps reach JustDive through, following Settings.
+    func configureBridge() {
+        if settings.prefs.mcpBridge {
+            if bridge == nil {
+                bridge = BridgeServer { [weak self] req in
+                    await self?.handleBridge(req) ?? ["ok": false, "text": "JustDive is closing."]
+                }
+            }
+            bridge?.start()
+        } else {
+            bridge?.stop()
+        }
+    }
+
+    func handleBridge(_ req: [String: Any]) async -> [String: Any] {
+        switch req["op"] as? String {
+        case "do":
+            let text = (req["request"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return ["ok": false, "text": "Empty request."] }
+            if agent.isBusy { return ["ok": false, "text": "JustDive is busy with another request. Try again in a moment."] }
+            Log.write("bridge request: \(text)")
+            agent.strictConfirm = true
+            defer { agent.strictConfirm = false }
+            await agent.runAndWait(text)
+            var out: [String] = []
+            if !state.steps.isEmpty { out.append("Steps:\n" + state.steps.map { "- \($0)" }.joined(separator: "\n")) }
+            if let a = state.answer { out.append("Answer: \(a)") }
+            if !state.status.isEmpty { out.append("Status: \(state.status)") }
+            if !state.timing.isEmpty { out.append("Time: \(state.timing)") }
+            return ["ok": state.phase != .failed, "text": out.isEmpty ? "Done." : out.joined(separator: "\n")]
+        case "look":
+            let shot = req["screenshot"] as? Bool ?? false
+            let obs = await observer.observe(screenshot: shot, maxEdge: 1280)
+            var reply: [String: Any] = ["ok": true, "text": obs.describe()]
+            if shot, let jpeg = obs.jpeg { reply["jpeg"] = jpeg.base64EncodedString() }
+            return reply
+        case "stop":
+            agent.stop()
+            return ["ok": true, "text": "Stopped."]
+        default:
+            return ["ok": false, "text": "Unknown request."]
+        }
     }
 
     private var stateWatcher: Any?

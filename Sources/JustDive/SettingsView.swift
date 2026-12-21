@@ -250,6 +250,21 @@ struct BehaviorTab: View {
                 Text("Typing into password fields is always blocked for the model.").font(.caption).foregroundStyle(.secondary)
                 Toggle("Instant commands (scroll, tabs, open apps and sites without a model)", isOn: $store.prefs.instantCommands)
             }
+            Section {
+                Toggle("Let AI tools use JustDive (MCP)", isOn: $store.prefs.mcpBridge)
+                Text("Claude Code, Cursor and other MCP clients can then ask JustDive to look at your screen and act. You see every request in the JustDive bar, and anything risky still waits for your yes, even under \"Never ask\". Only apps running as you can connect.")
+                    .font(.caption).foregroundStyle(.secondary)
+                if store.prefs.mcpBridge {
+                    HStack {
+                        Text(MCPSetup.command).font(.system(.caption, design: .monospaced)).textSelection(.enabled).lineLimit(2)
+                        Spacer()
+                        Button("Copy") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(MCPSetup.command, forType: .string)
+                        }
+                    }
+                }
+            } header: { Text("Other apps") }
         }.formStyle(.grouped)
     }
 }
@@ -334,5 +349,13 @@ struct AboutTab: View {
             Button("Open activity log") { NSWorkspace.shared.activateFileViewerSelecting([Log.url]) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+enum MCPSetup {
+    /// The command that adds JustDive to Claude Code; other clients take the same path and `--mcp`.
+    static var command: String {
+        let exe = Bundle.main.executablePath ?? "/Applications/JustDive.app/Contents/MacOS/JustDive"
+        return "claude mcp add justdive -- \"\(exe)\" --mcp"
     }
 }

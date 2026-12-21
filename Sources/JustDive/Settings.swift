@@ -25,12 +25,14 @@ struct Preferences: Codable, Equatable {
     var ttsModel = "gpt-4o-mini-tts"
     var appleVoiceID: String?
     var showCaptions = false
+    /// Let other apps (AI tools speaking MCP) send requests to JustDive. Off by default.
+    var mcpBridge = false
 
     init() {}
 
     enum CodingKeys: String, CodingKey {
         case brain, ears, whisperURL, mode, confirm, speakAnswers, instantCommands, silenceSeconds, onboarded
-        case voice, openAIVoice, ttsModel, appleVoiceID, showCaptions
+        case voice, openAIVoice, ttsModel, appleVoiceID, showCaptions, mcpBridge
     }
 
     /// Missing keys keep their defaults, so adding a setting never wipes the others.
@@ -51,6 +53,7 @@ struct Preferences: Codable, Equatable {
         ttsModel = (try? c.decodeIfPresent(String.self, forKey: .ttsModel)) ?? nil ?? d.ttsModel
         appleVoiceID = (try? c.decodeIfPresent(String.self, forKey: .appleVoiceID)) ?? nil
         showCaptions = (try? c.decodeIfPresent(Bool.self, forKey: .showCaptions)) ?? nil ?? d.showCaptions
+        mcpBridge = (try? c.decodeIfPresent(Bool.self, forKey: .mcpBridge)) ?? nil ?? d.mcpBridge
     }
 }
 

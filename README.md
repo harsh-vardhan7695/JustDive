@@ -170,6 +170,23 @@ For your own GPU server, serve a vision model through any OpenAI-compatible endp
 vllm serve Qwen/Qwen3-VL-8B-Instruct --port 8000
 ```
 
+## Use it from AI tools (MCP)
+
+Claude Code, Cursor and other MCP clients can hand tasks to JustDive: "open the failing test in Xcode", "fill in this form with my details", "what's on my screen?".
+
+1. In JustDive, turn on **Settings → Behavior → Let AI tools use JustDive (MCP)**. It's off by default.
+2. Add JustDive to your client. Settings shows the exact command with a **Copy** button. For Claude Code:
+
+   ```sh
+   claude mcp add justdive -- /Applications/JustDive.app/Contents/MacOS/JustDive --mcp
+   ```
+
+   Other clients take the same command and `--mcp` argument in their MCP config.
+
+Tools: `justdive_do` (do a request and report the steps and answer), `justdive_look` (describe the screen, with an optional screenshot) and `justdive_stop`.
+
+The client starts `JustDive --mcp`, which only relays requests to the running JustDive app over a private socket. The app does the work with its own permissions, so you see every request in the JustDive bar. Anything risky waits for **your** yes (click Yes or say "yes"), even if "Ask before" is set to Never; for these requests the Return key can only decline. The socket is readable only by your macOS user.
+
 ## Why it's fast
 
 1. **Instant commands skip the model.** "Scroll down" or "new tab" runs in about 0.1–0.2 s.
@@ -194,6 +211,7 @@ Stopping can't undo an action that already ran.
 - **What is sent to the model:** your request, a compact list of on-screen controls, and (unless you choose "Controls only") a screenshot of the display you're working on. JustDive's own windows are excluded from screenshots. With Ollama or your own server, nothing leaves your machine or network.
 - **Voice:** Apple speech recognition runs on-device. With the OpenAI voice, the text of JustDive's spoken replies is sent to OpenAI to synthesize audio.
 - **Logs:** one line per request in `~/Library/Logs/JustDive/justdive.log` with the request text, timings and token counts. Screenshots and audio are never saved.
+- **Other apps:** only if you turn on MCP (off by default). Then AI tools you've connected can ask JustDive to look and act, under the same safety rules, and what `justdive_look` returns goes to that tool.
 - **Telemetry:** none. JustDive talks only to the model provider and voice service you configure.
 
 See [SECURITY.md](SECURITY.md) to report a vulnerability.
@@ -208,6 +226,8 @@ swift build && .build/debug/JustDive --doctor                # permissions, prov
 .build/debug/JustDive --run "..." --dry                      # Show-me mode
 .build/debug/JustDive --run "..." --provider ollama --text-only
 scripts/bench.sh --runs 3 --provider openai --model gpt-6-luna   # ten tasks, see BENCHMARKS.md
+.build/debug/JustDive --practice                             # open the demo practice page
+.build/debug/JustDive --run "which flight is the cheapest" --demo   # scripted brain, no key
 ```
 
 On the command line, permissions belong to the terminal that runs it, and keys can come from the environment variables listed above.
@@ -230,7 +250,10 @@ On the command line, permissions belong to the terminal that runs it, and keys c
 | `Sources/JustDive/Voice.swift` | Spoken replies (OpenAI or Apple) and talk-over |
 | `Sources/JustDive/HUD.swift`, `Overlay.swift` | Floating bar and target marker |
 | `Sources/JustDive/SettingsView.swift`, `Settings.swift` | Settings window, Keychain |
+| `Sources/DiveCore/Demo.swift` | Demo mode: practice page and scripted brain |
+| `Sources/JustDive/Bridge.swift` | MCP server (`--mcp`) and the private socket to the app |
 | `Sources/JustDive/main.swift` | App controller, menu bar, command line |
+| `scripts/bench.sh`, `Tests/fixtures/bench.html` | The benchmark and its test page |
 | `site/` | The website at justdive.space, plus `install.sh` |
 | `scripts/release.sh` | Builds the universal app and the release DMG |
 

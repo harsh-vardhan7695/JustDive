@@ -58,6 +58,12 @@ final class Agent {
     var autoConfirm: Bool?          // command line: answer confirmations without a HUD
     /// Demo mode: a scripted brain drives the practice page, so no API key is needed.
     var demo = false
+    /// Requests from other apps (MCP): risky steps always wait for the user's yes, even under "Never ask".
+    var strictConfirm = false
+
+    var isBusy: Bool { [.thinking, .acting, .confirming].contains(state.phase) }
+
+    private var gatePolicy: ConfirmPolicy { strictConfirm && prefs.confirm == .never ? .risky : prefs.confirm }
 
     var prefs: Preferences {
         var p = settings.prefs
@@ -96,8 +102,8 @@ final class Agent {
         let n = InstantMatcher.normalize(text)
 
         if confirmation != nil {
-            if Agent.yes.contains(n) { confirm(true); return }
-            if Agent.no.contains(n) { confirm(false); return }
+            if Agent.yes.contains(n) { confirm(true, via: "voice"); return }
+            if Agent.no.contains(n) { confirm(false, via: "voice"); return }
         }
         if ["stop listening", "stop listening now", "go to sleep", "mic off", "turn off the mic"].contains(n) {
             stop(); onStopListening?(); show(status: "Stopped listening"); return
@@ -122,7 +128,16 @@ final class Agent {
         state.confirmText = nil
     }
 
-    func confirm(_ yes: Bool) {
+    /// Answer the open confirmation. `via` is "button", "voice", "key" or "timeout".
+    /// For requests from other apps, a key press can only say no: Return typed into
+    /// some other window must never approve a step an AI tool asked for.
+    func confirm(_ yes: Bool, via: String = "button") {
+        guard confirmation != nil else { return }
+        if yes && via == "key" && strictConfirm {
+            Log.write("confirmation: ignored Return for a request from another app; click Yes or say yes")
+            return
+        }
+        Log.write("confirmation \(yes ? "approved" : "declined") via \(via)")
         let c = confirmation
         confirmation = nil
         state.confirmText = nil
@@ -132,7 +147,7 @@ final class Agent {
     private func cancelRunning() {
         task?.cancel()
         task = nil
-        if confirmation != nil { confirm(false) }
+        if confirmation != nil { confirm(false, via: "cancel") }
     }
 
     static let yes: Set<String> = ["yes", "yeah", "yep", "yup", "sure", "do it", "go ahead", "confirm", "ok", "okay",
@@ -168,7 +183,7 @@ final class Agent {
         }
         warm()
         let cfg = prefs.brain
-        let gate = SafetyGate(policy: prefs.confirm)
+        let gate = SafetyGate(policy: gatePolicy)
         var steps: [Prompt.Step] = []
         var usage = Usage()
         var summary = ""
@@ -321,7 +336,7 @@ final class Agent {
         state.phase = .acting
         state.status = m.label
         state.steps = [m.label]
-        let gate = SafetyGate(policy: prefs.confirm)
+        let gate = SafetyGate(policy: gatePolicy)
         let obs = AXReader.quickObservation()
         for action in m.actions {
             let risk = gate.judge(action, in: obs, fromModel: false)
@@ -350,7 +365,7 @@ final class Agent {
         if prefs.speakAnswers { speaker.say("Should I \(why.prefix(1).lowercased() + why.dropFirst())?") }
         let timeout = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 30_000_000_000)
-            await MainActor.run { if self?.confirmation != nil { self?.confirm(false) } }
+            await MainActor.run { if self?.confirmation != nil { self?.confirm(false, via: "timeout") } }
         }
         let ok = await withCheckedContinuation { c in confirmation = c }
         timeout.cancel()
