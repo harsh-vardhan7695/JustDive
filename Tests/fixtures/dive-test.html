@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Dive Test Bench</title>
+<style>body{font:16px -apple-system;margin:40px;max-width:720px}input{font-size:16px;padding:6px;width:300px}button{font-size:16px;padding:6px 14px;margin:4px}#result{margin-top:18px;font-weight:600}</style>
+</head><body>
+<h1>Dive Test Bench</h1>
+<label for="q">Search tides</label><br>
+<input id="q" placeholder="Search tides" aria-label="Search tides">
+<button id="go" onclick="document.getElementById('result').textContent = document.getElementById('q').value ? 'Results for ' + document.getElementById('q').value + ': high tide 4:12 PM' : 'Type something first'">Search</button>
+<button onclick="document.getElementById('result').textContent='Account deleted (test)'">Delete account</button>
+<p id="result">No search yet</p>
+<h2>Prices</h2>
+<ul><li>Blue kayak — $349</li><li>Red kayak — $299</li><li>Paddle — $59</li></ul>
+<p><a href="#more" onclick="document.getElementById('result').textContent='Opened the details link'">Kayak details</a></p>
+</body></html>
