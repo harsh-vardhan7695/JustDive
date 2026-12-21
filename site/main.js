@@ -6,6 +6,8 @@
   "use strict";
   const root = document.documentElement;
   root.classList.add("js");
+  // ?capture shows only the demo, without CSS motion, for recording the README animation.
+  if (new URLSearchParams(location.search).has("capture")) root.classList.add("capture");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rand = (a, b) => a + Math.random() * (b - a);
 

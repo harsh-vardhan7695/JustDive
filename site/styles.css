@@ -412,3 +412,11 @@ details a { color: var(--teal); }
   .js .word, .js .reveal { opacity: 1; transform: none; filter: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ?capture: the demo alone, frozen CSS motion, for rendering the README animation */
+.capture *, .capture *::before, .capture *::after { transition: none !important; animation: none !important; }
+.capture .reveal, .capture .word { opacity: 1 !important; transform: none !important; filter: none !important; }
+.capture .nav, .capture .depth, .capture .hero-copy, .capture .waves, .capture .scenes, .capture main > :not(.hero), .capture .footer { display: none !important; }
+.capture .hero { padding: 36px 0 40px; min-height: 100vh; }
+.capture .hero-grid { grid-template-columns: 1fr; width: 640px; }
+.capture .window { transform: none; }

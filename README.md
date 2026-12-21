@@ -1,13 +1,47 @@
-# JustDive
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img src="assets/logo-light.png" alt="JustDive" width="600">
+  </picture>
+</p>
 
-**Talk to your Mac and it does the clicking.**
+<p align="center">
+  <b>Talk to your Mac and it does the clicking.</b><br>
+  An open-source, voice-driven assistant for macOS. One native Swift app, under 2 MB.
+</p>
 
-JustDive is an open-source, voice-driven assistant for macOS. You say what you want ("reply to Ankit saying I'll be there at 3", "find the cheapest flight on this page", "open Notes and write my to-do list") and JustDive reads your screen, plans the steps with an AI model of your choice, and works the mouse and keyboard to get it done. It asks before anything risky, and you can stop it at any time.
+<p align="center">
+  <a href="https://github.com/harsh-vardhan7695/JustDive/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/harsh-vardhan7695/JustDive/ci.yml?branch=main&label=CI&logo=github"></a>
+  <a href="https://github.com/harsh-vardhan7695/JustDive/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/harsh-vardhan7695/JustDive?color=1690c8&logo=apple"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-26c6e8"></a>
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-0b1f33?logo=apple">
+  <img alt="Apple Silicon and Intel" src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-1673c8">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
+  <a href="https://justdive.space"><img alt="Website" src="https://img.shields.io/badge/web-justdive.space-26c6e8"></a>
+</p>
 
-- **Native and lightweight:** one Swift menu-bar app. No Python, no helper processes, no third-party packages.
-- **Bring your own model:** Anthropic, OpenAI, Google Gemini, OpenRouter, a local Ollama model, or your own GPU server.
-- **Fast:** instant commands skip the model entirely, and actions start while the model is still writing.
-- **Your keys stay yours:** API keys live in your macOS Keychain and are sent only to the provider you choose.
+<p align="center">
+  <a href="https://github.com/harsh-vardhan7695/JustDive/releases/latest/download/JustDive-macOS.dmg"><img alt="Download for Mac" src="https://img.shields.io/badge/Download%20for%20Mac-.dmg-1690c8?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="#install"><img alt="Install in one line" src="https://img.shields.io/badge/One%20line-Terminal-0b1f33?style=for-the-badge&logo=gnubash&logoColor=white"></a>
+  <a href="https://justdive.space"><img alt="Website" src="https://img.shields.io/badge/See%20it-justdive.space-26c6e8?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <img src="assets/demo.gif" alt="JustDive replying to an email, finding the cheapest flight, and refusing a risky delete" width="640">
+</p>
+
+---
+
+You say what you want ("reply to Maya saying I'll be there at 3", "find the cheapest flight on this page", "open Notes and write my to-do list") and JustDive reads your screen, plans the steps with an AI model of your choice, and works the mouse and keyboard to get it done. It asks before anything risky, and you can stop it at any time.
+
+| | |
+|---|---|
+| 🪶 **Native and tiny** | One Swift menu-bar app, a 1.8 MB universal download. No Python runtime, no helper processes, no third-party packages. |
+| 🧠 **Bring your own model** | Anthropic, OpenAI, Google Gemini, OpenRouter, a local Ollama model, or your own GPU server. |
+| ⚡ **Fast** | Instant commands skip the model entirely, and actions start while the model is still writing. |
+| 🗣️ **Natural voice** | Lifelike speech you can talk over: start speaking and it stops to listen. |
+| 🛡️ **Safe by default** | Asks before sending, deleting, buying or anything irreversible. Say "stop" any time. |
+| 🔐 **Your keys stay yours** | API keys live in your macOS Keychain and go only to the provider you choose. |
 
 ## Requirements
 
